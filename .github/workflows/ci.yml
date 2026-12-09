@@ -1,0 +1,99 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.3"
+
+jobs:
+  test:
+    name: tests + balance playtest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-editor
+      - name: install Godot
+        run: |
+          if [ ! -x ~/godot/godot ]; then
+            mkdir -p ~/godot && cd ~/godot
+            curl -sSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q g.zip && mv Godot_v*_linux.x86_64 godot && rm g.zip
+          fi
+          echo "$HOME/godot" >> $GITHUB_PATH
+      - name: import project
+        run: godot --headless --path . --import
+      - name: unit + gameplay tests
+        run: godot --headless --path . --script res://tests/run_tests.gd
+      - name: autopilot playtest (12 seeded runs)
+        run: godot --headless --path . -- --playtest=12 --out=build/playtests
+      - name: balance gate
+        run: python3 tools/check_playtest.py build/playtests/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playtest-report
+          path: build/playtests/
+
+  build:
+    name: web + windows builds
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: cache Godot + templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-export
+      - name: install Godot + export templates
+        run: |
+          if [ ! -x ~/godot/godot ]; then
+            mkdir -p ~/godot && cd ~/godot
+            curl -sSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q g.zip && mv Godot_v*_linux.x86_64 godot && rm g.zip
+          fi
+          T=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          if [ ! -f "$T/web_nothreads_release.zip" ]; then
+            mkdir -p "$T" && cd /tmp
+            curl -sSL -o t.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q -j t.tpz "templates/web_*" "templates/windows_*x86_64.exe" "templates/version.txt" -d "$T" && rm t.tpz
+          fi
+          echo "$HOME/godot" >> $GITHUB_PATH
+      - run: godot --headless --path . --import
+      - name: export
+        run: |
+          mkdir -p build/web build/windows
+          godot --headless --path . --export-release "Web" build/web/index.html
+          godot --headless --path . --export-release "Windows" build/windows/AuroraDrift.exe
+          test -s build/web/index.wasm && test -s build/windows/AuroraDrift.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-drift-windows
+          path: build/windows/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    name: play in the browser (GitHub Pages)
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
