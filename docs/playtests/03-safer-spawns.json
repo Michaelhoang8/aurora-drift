@@ -1,0 +1,19 @@
+{
+  "deadliest_counts": {
+    "wardens": 1,
+    "wisps": 11
+  },
+  "hotspot_counts": {
+    "middle-centre": 2,
+    "middle-left": 3,
+    "top-centre": 3,
+    "top-left": 4
+  },
+  "max_wave": 5,
+  "median_score": 16432,
+  "median_seconds": 90.7,
+  "median_wave": 4,
+  "min_wave": 3,
+  "runs": 12,
+  "sim_ms": 15283
+}

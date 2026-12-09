@@ -1,0 +1,19 @@
+{
+  "deadliest_counts": {
+    "wisps": 12
+  },
+  "hotspot_counts": {
+    "middle-centre": 1,
+    "middle-left": 2,
+    "top-centre": 4,
+    "top-left": 1,
+    "top-right": 4
+  },
+  "max_wave": 6,
+  "median_score": 14716,
+  "median_seconds": 86.9,
+  "median_wave": 4,
+  "min_wave": 2,
+  "runs": 12,
+  "sim_ms": 15921
+}
