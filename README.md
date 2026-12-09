@@ -2,8 +2,6 @@
 
 <p align="center">
   <a href="https://michaelhoang8.github.io/aurora-drift/"><b>▶ Play it in your browser</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Michaelhoang8/aurora-drift/releases/latest">Download for Windows</a>
 </p>
 
 **Aurora Drift is a small arcade game you can play right in your browser.** You fly a streak of light through the northern lights over the Alberta prairie. A swarm of shadowy wisps hunts you. Touch one and you lose a shield, but **dash** and you tear straight through them. Collect sparks to build a score multiplier, and charge up a **flare** that wipes the sky clean. The waves get bigger, then lancers that charge at you and armoured wardens join in.
@@ -72,7 +70,7 @@ The balancing in this repo was driven by those reports (`docs/playtests/`):
 
 ## Run it yourself
 
-Requires [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (standard build).
+Requires [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (standard build). Every CI run also builds a Windows `.exe` (the `aurora-drift-windows` artifact).
 
 ```bash
 godot --path .                                                 # play
