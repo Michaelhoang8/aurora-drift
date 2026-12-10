@@ -1,6 +1,6 @@
 shader_type canvas_item;
-// Night sky over the Alberta prairie: stars, drifting aurora curtains,
-// rolling hills and a pair of grain elevators on the horizon.
+// Night sky: stars, drifting aurora curtains, a far mountain ridge
+// and a spruce treeline on the horizon.
 
 uniform float time_scale = 1.0;
 uniform float energy : hint_range(0.0, 2.0) = 1.0;   // brightens with the flare meter
@@ -47,22 +47,23 @@ void fragment() {
 	vec3 green = vec3(0.25, 1.0, 0.55), teal = vec3(0.1, 0.75, 0.85), violet = vec3(0.6, 0.3, 1.0);
 	vec3 aur = green * a1 * 0.9 + teal * a2 * 0.6 + violet * a3 * 0.55;
 	col += aur * (0.4 + 0.3 * energy) * smoothstep(0.72, 0.18, uv.y);
-	// horizon haze
-	col += vec3(0.08, 0.16, 0.2) * exp(-abs(uv.y - 0.86) * 18.0) * 0.6;
-	// prairie hills
-		float hill = 0.885 - 0.018 * sin(uv.x * 6.0 + 1.3) - 0.01 * sin(uv.x * 17.0) - 0.006 * fbm(vec2(uv.x * 30.0, 0.0));
-	// grain elevators (the prairie's skyline)
-	float ge = 0.0;
-	for (int k = 0; k < 2; k++) {
-		float cx = k == 0 ? 0.78 : 0.835;
-		float w = k == 0 ? 0.022 : 0.016;
-		float h = k == 0 ? 0.13 : 0.10;
-		float inside = step(abs(uv.x - cx), w) * step(hill - h, uv.y);
-		float roof = step(abs(uv.x - cx), w * 0.55) * step(hill - h - 0.028, uv.y);
-		ge = max(ge, max(inside, roof));
-	}
-	float ground = max(step(hill, uv.y), ge);
-	vec3 land = mix(vec3(0.012, 0.018, 0.03), vec3(0.03, 0.05, 0.07), smoothstep(1.0, 0.86, uv.y));
+	// horizon haze, glowing behind the mountains
+	col += vec3(0.08, 0.16, 0.22) * exp(-abs(uv.y - 0.80) * 14.0) * 0.75;
+	// far mountain ridge: sharp peaks from ridged noise, faintly moonlit
+	float pk = 1.0 - abs(noise(vec2(uv.x * 9.0, 2.0)) * 2.0 - 1.0);
+	float ridge = 0.845 - 0.075 * pk * pk - 0.035 * fbm(vec2(uv.x * 4.0, 7.0));
+	float far_land = step(ridge, uv.y);
+	vec3 rock = mix(vec3(0.07, 0.11, 0.16), vec3(0.035, 0.055, 0.085), smoothstep(ridge, ridge + 0.05, uv.y));
+	col = mix(col, rock + aur * 0.06, far_land);
+	// spruce treeline in front: one narrow triangle per cell, heights varied by hash
+	float base = 0.925 - 0.01 * sin(uv.x * 4.0 + 2.0);
+	float cells = 52.0;
+	float cell = floor(uv.x * cells);
+	float u = fract(uv.x * cells) - 0.5;
+	float h = 0.025 + 0.075 * hash(vec2(cell, 3.0)) * step(0.2, hash(vec2(cell, 9.0)));
+	float tree = step(abs(u) * 2.2, 1.0) * step(base - h * (1.0 - min(abs(u) * 2.2, 1.0)), uv.y);
+	float ground = max(step(base, uv.y), tree);
+	vec3 land = vec3(0.006, 0.01, 0.018);
 	col = mix(col, land, ground);
 	// faint aurora reflection on the land
 	col += aur * 0.08 * ground * smoothstep(0.86, 1.0, uv.y);

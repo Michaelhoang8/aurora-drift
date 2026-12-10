@@ -4,7 +4,7 @@
   <a href="https://michaelhoang8.github.io/aurora-drift/"><b>▶ Play it in your browser</b></a>
 </p>
 
-**Aurora Drift is a small arcade game you can play right in your browser.** You fly a streak of light through the northern lights over the Alberta prairie. A swarm of shadowy wisps hunts you. Touch one and you lose a shield, but **dash** and you tear straight through them. Collect sparks to build a score multiplier, and charge up a **flare** that wipes the sky clean. The waves get bigger, then lancers that charge at you and armoured wardens join in.
+**Aurora Drift is a small arcade game you can play right in your browser.** You fly a streak of light through the northern lights over a mountain treeline. A swarm of shadowy wisps hunts you. Touch one and you lose a shield, but **dash** and you tear straight through them. Collect sparks to build a score multiplier, and charge up a **flare** that wipes the sky clean. The waves get bigger, then lancers that charge at you and armoured wardens join in.
 
 Behind the game is the work a studio cares about: a flocking swarm kept fast with a spatial hash and GPU instancing, a director that adapts the difficulty, juicy feedback (hit-stop, screen shake, shaders, synthesised sound), and an **automated playtester**. A bot plays the game hundreds of times in CI, and the build fails if the game gets too easy or too hard.
 
@@ -42,7 +42,7 @@ Enemies: **wisps** flock and swarm you. **Lancers** lock on with a red line, the
 
 **Game feel**
 - Hit-stop, camera shake, chromatic aberration and colour flashes on impacts. The particle bursts come from a pre-allocated pool.
-- A procedural **aurora sky shader**: noise-based curtains, stars, rolling hills and a pair of prairie grain elevators. It's the most expensive thing on screen and changes slowly, so it renders into a half-resolution viewport. There's also a post-processing pass (bloom, aberration, vignette, grain).
+- A procedural **aurora sky shader**: noise-based curtains, stars, a moonlit mountain ridge and a spruce treeline. It's the most expensive thing on screen and changes slowly, so it renders into a half-resolution viewport. There's also a post-processing pass (bloom, aberration, vignette, grain).
 - **All audio is synthesised in code** at startup (`sfx.gd`): blips, whooshes, impacts and a looping ambient pad. There are no sound files to license, and it behaves the same on the web.
 
 **Design systems**
