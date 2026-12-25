@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quicker than a fly?</title>
+<meta name="description" content="Catch five flies to find out how quick you are, then see how long a player with your reflexes would last in Aurora Drift.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2335c2c6'/%3E%3Cellipse cx='16' cy='20' rx='12' ry='9' fill='%235cb531'/%3E%3Ccircle cx='10' cy='10' r='5' fill='%235cb531'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%235cb531'/%3E%3Ccircle cx='10' cy='10' r='2.500' fill='%2312323b'/%3E%3Ccircle cx='22' cy='10' r='2.500' fill='%2312323b'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Gal;src:url(data:font/woff2;base64,@@FAT@@) format("woff2")}
+@font-face{font-family:Mitr;src:url(data:font/woff2;base64,@@TEXT@@) format("woff2");font-weight:500}
+@font-face{font-family:Mitr;src:url(data:font/woff2;base64,@@BOLD@@) format("woff2");font-weight:700}
+:root{--water:#35c2c6;--deep:#0f6f7d;--ink:#12323b;--leaf:#5cb531;--dark:#2f7a1d;--lotus:#ff6fae;--sun:#ffd94a;--foam:#e2f9f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--water);color:var(--ink);font:500 18.5px/1.5 Mitr,sans-serif}
+h1,h2{font-family:Gal,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(46px,8vw,104px);color:#fff;text-shadow:0 6px 0 var(--deep)}
+h2{font-size:clamp(29px,4vw,48px);margin-bottom:.4em}
+p{margin:0 0 .8em;max-width:60ch}
+a{color:#0b5561;font-weight:700}
+:focus-visible{outline:5px solid var(--lotus);outline-offset:3px}
+#pond:focus-visible{outline-offset:-6px;outline-color:var(--sun)}
+.wide{max-width:1120px;margin:0 auto;padding:0 28px}
+header{padding:44px 0 26px}
+.lede{font-size:clamp(20px,2.2vw,25px);line-height:1.4;margin:18px 0 0;max-width:42ch}
+#pond{display:block;width:100%;height:min(62vh,540px);border:0;padding:0;cursor:pointer;touch-action:manipulation;background:none;position:relative;font:inherit;color:inherit;-webkit-user-select:none;user-select:none}
+#pond canvas{width:100%;height:100%;display:block}
+#say{position:absolute;left:0;right:0;top:20px;text-align:center;font:400 clamp(24px,4vw,42px)/1.15 Gal;color:#fff;text-shadow:0 4px 0 var(--deep);padding:0 14px;pointer-events:none}
+main{background:var(--foam);border-top:14px solid var(--sun)}
+section{padding-top:62px}
+.answer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}
+.answer div{background:#fff;border-radius:30px;padding:22px 26px 14px;line-height:1.3}
+.answer b{font:400 clamp(38px,5vw,58px)/1.1 Gal;display:block;color:#c42a75}
+.reeds{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:10px;height:400px;align-items:end;margin-top:26px;border-bottom:16px solid var(--water);padding:0 6px}
+.reed{position:relative;height:var(--h);min-height:26px}
+.reed i{position:absolute;bottom:0;left:50%;width:10px;margin-left:-5px;top:20px;background:var(--dark);border-radius:6px}
+.reed u{position:absolute;top:0;left:50%;width:34px;margin-left:-17px;height:min(74px,62%);background:#8b4f24;border-radius:20px}
+.reed.me u{background:var(--lotus)}.reed.me i{background:#c42a75}
+.reed b{position:absolute;bottom:100%;left:-10px;right:-10px;text-align:center;font-size:19px;line-height:1.6}
+.under{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:10px;padding:8px 6px 0;text-align:center;font-weight:700;font-size:16px}
+.calm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;margin-top:20px;align-items:center}
+.lanes{display:grid;gap:12px}
+.lane{display:grid;grid-template-columns:8.5rem 1fr;gap:14px;align-items:center;font-weight:700;line-height:1.2}
+.lane div{height:44px;border-radius:22px;background:#c5ece5;position:relative}
+.lane i{position:absolute;inset:0 auto 0 0;border-radius:22px;background:var(--leaf)}.lane.on i{background:#c42a75}
+.lane span+div b{position:absolute;left:18px;top:0;line-height:44px;color:#fff}
+.lane i{background:#2f7a1d}
+.play{display:inline-block;background:#c42a75;color:#fff;font:400 24px/1 Gal;padding:20px 30px 22px;border-radius:40px;text-decoration:none;box-shadow:0 7px 0 #7f1549}
+footer{background:var(--ink);color:#d7f3f0;margin-top:80px;padding:42px 0 48px;font-size:17px}footer h2{color:var(--sun);font-size:30px}footer a{color:var(--sun)}footer p{max-width:82ch}
+@media(max-width:760px){.wide{padding:0 16px}header{padding:26px 0 14px}.answer{grid-template-columns:minmax(0,1fr)}.answer div{padding:16px 20px 8px}.calm{grid-template-columns:minmax(0,1fr)}.reeds{gap:2px;height:300px}.under{gap:2px;font-size:12.5px}.reed u{width:20px;margin-left:-10px}.reed b{font-size:15px}.lane{grid-template-columns:6.6rem 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wide"><h1>Quicker than a fly?</h1><p class="lede">Tap the moment a fly lands. Catch five, and I'll tell you how long a player with your reflexes would last in the game Aurora Drift.</p></div></header>
+<button id="pond" type="button" aria-describedby="say"><canvas id="c"></canvas><span id="say" aria-live="polite">Tap the pond to start</span></button>
+<main>
+  <div class="wide">
+    <section id="answer">
+      <h2 id="head">Your frog's waiting</h2>
+      <div class="answer" id="boxes"><div><b>5 flies</b><p>Your middle time is what counts, so one slip doesn't matter. Space works too.</p></div></div>
+    </section>
+    <section>
+      <h2>The bot that tests this game was cheating</h2>
+      <p>Aurora Drift has a robot player that checks every change isn't too easy or too hard. It lasts about @@INSTANT@@ seconds. But it reacts instantly, and nobody can do that. So I made its hands slower and had it play again, 100 games at each speed.</p>
+      <div class="reeds" id="reeds"></div><div class="under" id="under"></div>
+      <p style="text-align:center;max-width:none;margin-top:4px;font-weight:700">thousandths of a second between seeing and doing</p>
+      <p style="margin-top:14px">A twentieth of a second was enough to take it from @@INSTANT@@ seconds to @@FIFTY@@. At a quarter of a second, about what most people get when they tap at a surprise, it was down to @@HUMAN@@. A game tuned only by that robot would be far harder than it looks on paper.</p>
+    </section>
+    <section>
+      <h2>So the game now has a calm mode</h2>
+      <div class="calm"><div><p>Press C and everything runs at half speed. The same slow-handed robot gets past the first wave in @@CALMPAST@@ games out of 100, up from @@PLAINPAST@@. It lasts @@CALM@@ seconds, not @@HUMAN@@, though some of that is just everything taking longer.</p><p>High scores only count at full speed, so nobody loses anything by using it.</p><p style="margin-top:26px"><a class="play" href="https://michaelhoang8.github.io/aurora-drift/">Play Aurora Drift</a></p></div>
+      <div class="lanes" id="lanes"></div></div>
+    </section>
+  </div>
+  <footer><div class="wide"><h2>Good to know</h2>
+    <p>You'd likely do better than the robot does at your speed. People see trouble coming and move early. The robot only ever reacts to what's there now. What it's good for is comparing one version of the game with another.</p>
+    <p>Your time includes your screen and your mouse or touchscreen, which can add a few hundredths of a second. Anything under a tenth of a second is counted as a lucky guess, and the fly gets away.</p>
+    <p>There were @@GAMES@@ games in all. The bars show the middle one of each hundred, in real seconds. The whole thing can be run again with <a href="https://github.com/Michaelhoang8/aurora-drift/blob/main/tools/reflexes.py">one script</a>.</p></div></footer>
+</main>
+<script>
+const RESULTS = @@RESULTS@@;
+@@CODE@@
+</script>
+</body>
+</html>

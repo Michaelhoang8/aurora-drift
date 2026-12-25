@@ -1,12 +1,12 @@
 <p align="center"><img src="docs/media/banner.png" alt="Aurora Drift" width="100%"></p>
 
 <p align="center">
-  <a href="https://michaelhoang8.github.io/aurora-drift/"><b>▶ Play it in your browser</b></a>
+  <a href="https://michaelhoang8.github.io/aurora-drift/"><b>▶ Play it in your browser</b></a> &nbsp;·&nbsp; <a href="https://michaelhoang8.github.io/aurora-drift/reflexes.html"><b>Quicker than a fly?</b></a>
 </p>
 
 **Aurora Drift is a small arcade game you can play right in your browser.** You fly a streak of light through the northern lights over a mountain treeline. A swarm of shadowy wisps hunts you. Touch one and you lose a shield, but **dash** and you tear straight through them. Collect sparks to build a score multiplier, and charge up a **flare** that wipes the sky clean. The waves get bigger, then lancers that charge at you and armoured wardens join in.
 
-Behind the game is the work a studio cares about: a flocking swarm kept fast with a spatial hash and GPU instancing, a director that adapts the difficulty, juicy feedback (hit-stop, screen shake, shaders, synthesised sound), and an **automated playtester**. A bot plays the game hundreds of times in CI, and the build fails if the game gets too easy or too hard.
+Underneath, there's a flocking swarm kept fast with a spatial hash and GPU instancing, a director that adapts the difficulty, lively feedback (hit-stop, screen shake, shaders, synthesised sound), and an **automated playtester**. A bot plays the game hundreds of times in CI, and the build fails if the game gets too easy or too hard.
 
 <p align="center"><img src="docs/media/demo.webp" alt="Aurora Drift gameplay: the title screen, the swarm, dashing through wisps, wardens, the performance overlay and the end-of-run playtest report" width="100%"></p>
 <p align="center"><sub>Real gameplay, sped up 4× after the title screen. It is flown by the game's own autopilot, the same bot that playtests it in CI. <a href="docs/media/demo.mp4">MP4 version</a></sub></p>
@@ -18,9 +18,26 @@ Behind the game is the work a studio cares about: a flocking swarm kept fast wit
 | **Steer** | WASD / arrow keys / hold the left mouse button / left stick |
 | **Dash** | Space or right click. You can't be hurt mid-dash, and you destroy whatever you hit |
 | **Flare** | E, when the meter is full. Clears everything near you |
+| **Calm mode** | C, on the title or pause screen. Everything runs at half speed |
 | Developer overlays | **F3** performance · **H** hit heatmap · **M** mute · **Esc** pause |
 
 Enemies: **wisps** flock and swarm you. **Lancers** lock on with a red line, then charge in a straight line (wave 2+). **Wardens** are slow and armoured: it takes three dashes to break one, and it bursts into wisps (wave 4+).
+
+## Quicker than a fly?
+
+<p align="center"><img src="docs/media/reflexes.webp" alt="A cartoon frog on a lily pad. Tap when the fly lands, five times, then see how long a player with those reflexes lasts in the game" width="100%"></p>
+
+The robot that tests this game was cheating. It reacts instantly, and nobody can do that. So I gave it slower hands and had it play 100 more games at each speed. [This page](https://michaelhoang8.github.io/aurora-drift/reflexes.html) measures your own reflexes with a hungry frog, then shows how long the robot lasts at your speed.
+
+| Time between seeing and doing | Usual game | Got past wave 1 |
+|---|---:|---:|
+| Instant (how the robot used to play) | 78 s | 100 of 100 |
+| A twentieth of a second | 52 s | 97 |
+| A tenth | 37 s | 89 |
+| A quarter, about what most people manage | 17 s | 24 |
+| **A quarter, in calm mode** | **70 s** | **83** |
+
+So a game balanced only on that robot is much harder than its numbers say. That's why there's now a **calm mode** that runs everything at half speed. High scores only count at full speed. Real people see trouble coming and move early, which the robot doesn't, so you'll likely beat it. It's there to compare one version of the game with the next.
 
 ## Screenshots
 
@@ -65,7 +82,7 @@ The balancing in this repo was driven by those reports (`docs/playtests/`):
 
 **Engineering**
 - The simulation (`World.step`) is independent of rendering and fully seeded, so a run replays exactly. A test checks this.
-- 14 headless tests (`tests/run_tests.gd`) cover the spatial hash against brute force, director budgets and adaptive pacing, dash kills, shields and invulnerability, the multiplier, the flare, wardens, the lancer telegraph, telemetry, determinism and a bot smoke test.
+- 16 headless tests (`tests/run_tests.gd`) cover the spatial hash against brute force, director budgets and adaptive pacing, dash kills, shields and invulnerability, the multiplier, the flare, wardens, the lancer telegraph, telemetry, determinism, a bot smoke test, slow hands and calm mode. Six more check the reflexes page, and a browser catches flies on it at computer and phone size.
 - **CI** (GitHub Actions) runs the tests, runs the playtest and balance gate, exports **Web** and **Windows** builds, and deploys the web build to GitHub Pages.
 
 ## Run it yourself
@@ -77,6 +94,7 @@ godot --path .                                                 # play
 godot --headless --path . --script res://tests/run_tests.gd    # tests
 godot --headless --path . -- --playtest=12 --out=build/pt      # bot playtest + report
 python tools/check_playtest.py build/pt/report.json            # balance gate
+python tools/reflexes.py                                       # 1,400 games with slower and slower hands (~15 min)
 godot --path . -- --demo --seed=25                             # the scripted demo
 ```
 

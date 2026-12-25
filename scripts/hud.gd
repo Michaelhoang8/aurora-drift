@@ -12,6 +12,7 @@ var last_summary := {}
 var show_perf := false
 var show_heat := false
 var muted := false
+var calm := false  # everything slower, for anyone who wants more time to react
 var fps_hist: Array[float] = []
 var step_ms := 0.0
 
@@ -86,7 +87,7 @@ func _draw() -> void:
 			if state == "paused":
 				draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.45))
 				_glow_text(Vector2(0, 340), "PAUSED", 56, Color.WHITE, Color(0.4, 1, 0.8))
-				_text(Vector2(0, 390), "Esc to resume  ·  M mute  ·  H heatmap  ·  F3 performance", 18, Color(0.8, 0.9, 1, 0.8), body_font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+				_text(Vector2(0, 390), "Esc to resume  ·  C calm mode %s  ·  M mute  ·  H heatmap  ·  F3 performance" % ("on" if calm else "off"), 18, Color(0.8, 0.9, 1, 0.8), body_font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 		"over":
 			_draw_play()
 			_draw_over()
@@ -103,6 +104,8 @@ func _draw_play() -> void:
 	# wave
 	if world.director and world.director.wave > 0:
 		_text(Vector2(0, 46), "WAVE %d" % world.director.wave, 22, Color(0.8, 0.9, 1, 0.85), title_font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	if calm:
+		_text(Vector2(0, 68), "calm", 16, Color(1, 0.85, 0.45, 0.85), body_font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 	# shield pips
 	for k in 4:
 		var c := Vector2(1150 + k * 26, 40)
@@ -142,6 +145,7 @@ func _draw_title() -> void:
 		var y := 500 + i * 30
 		_text(Vector2(200, y), controls[i][0], 16, Color(0.55, 1, 0.85), title_font, HORIZONTAL_ALIGNMENT_RIGHT, 400)
 		_text(Vector2(620, y), controls[i][1], 18, Color(0.85, 0.92, 1, 0.85))
+	_text(Vector2(0, 606), "C   calm mode, everything slower: %s" % ("ON" if calm else "off"), 18, Color(1, 0.85, 0.45) if calm else Color(0.85, 0.92, 1, 0.85), body_font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 	if best > 0:
 		_text(Vector2(0, 640), "BEST  %d" % best, 18, Color(1, 0.85, 0.45, 0.8), title_font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 	_text(Vector2(0, 700), "The ship behind this text is flown by the game's own autopilot.", 14, Color(1, 1, 1, 0.35), body_font, HORIZONTAL_ALIGNMENT_CENTER, 1280)

@@ -6,13 +6,26 @@ extends RefCounted
 ## through pull it in; everything that can hurt it pushes it away.
 
 var skill := 1.0  # 0..1: scales reaction (lower = worse player, for balance sweeps)
+var late := 0  # frames between seeing something and doing something about it
 var _rng := RandomNumberGenerator.new()
 var _wander := Vector2.ZERO
+var _hands: Array[Dictionary] = []
 
 
 func _init(seed_value: int = 7, p_skill: float = 1.0) -> void:
 	_rng.seed = seed_value
 	skill = p_skill
+
+
+## A person sees something, and their hands catch up a moment later. Milliseconds to 60ths of a second.
+static func frames_late(ms: float) -> int:
+	return roundi(ms * 60.0 / 1000.0)
+
+
+## What to do now: whatever was decided `late` frames ago. Until then, nothing.
+func react(w: World) -> Dictionary:
+	_hands.append(decide(w))
+	return _hands.pop_front() if _hands.size() > late else {"move": Vector2.ZERO}
 
 
 func decide(w: World) -> Dictionary:

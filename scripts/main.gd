@@ -2,7 +2,7 @@ extends Node2D
 ## Wires the game together: scene layers, input, game states, juice
 ## (particles, shake, hit-stop, flashes), audio and the command-line modes:
 ##   -- --autoplay            the bot plays a full run (used for the demo video)
-##   -- --playtest=N [--out=DIR] [--seed=S] [--skill=K]
+##   -- --playtest=N [--out=DIR] [--seed=S] [--skill=K] [--reaction=MS] [--pace=P]
 ##                             headless balance playtest: N bot runs, JSON report
 
 const ARENA := World.ARENA
@@ -34,6 +34,7 @@ var _flash := Color(1, 1, 1, 0)
 var _sky_energy := 1.0
 var _title_font: Font
 var _body_font: Font
+const CALM_PACE := 0.5  ## how fast everything goes in calm mode; docs/reflexes.html shows what it does for a slower player
 var _was_dash := false
 var _mouse_held := false
 var _demo_t := 0.0
@@ -67,7 +68,7 @@ func _setup_input() -> void:
 	var bind := {
 		"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
 		"dash": [KEY_SPACE, KEY_SHIFT], "flare": [KEY_E, KEY_Q], "pause": [KEY_ESCAPE, KEY_P],
-		"heat": [KEY_H], "perf": [KEY_F3], "mute": [KEY_M], "restart": [KEY_R],
+		"heat": [KEY_H], "perf": [KEY_F3], "mute": [KEY_M], "restart": [KEY_R], "calm": [KEY_C],
 	}
 	for action in bind:
 		if not InputMap.has_action(action):
@@ -298,6 +299,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.show_heat = not hud.show_heat
 	if event.is_action_pressed("perf"):
 		hud.show_perf = not hud.show_perf
+	if event.is_action_pressed("calm") and state in ["title", "paused", "over"]:
+		hud.calm = not hud.calm
 	if event.is_action_pressed("mute"):
 		sfx.set_muted(not sfx.muted)
 
@@ -325,6 +328,8 @@ func _process(delta: float) -> void:
 	var dt := minf(delta, 1.0 / 30.0)
 	if args.has("demo"):
 		_drive_demo(delta)
+	if hud.calm and state == "playing":
+		dt *= CALM_PACE
 	if _hitstop > 0.0:
 		_hitstop -= delta
 		dt *= 0.05
@@ -461,7 +466,8 @@ func _on_died(summary: Dictionary) -> void:
 	_hitstop = 0.25
 	_flash = Color(1, 1, 1, 0.6)
 	hud.last_summary = summary
-	_save_best(summary["score"])
+	if not hud.calm:  # a best score is one flown at full speed
+		_save_best(summary["score"])
 	world.telemetry.save(summary["score"], summary["wave_reached"])
 	state = "over"
 	hud.set_state("over")
@@ -545,24 +551,28 @@ func _run_playtests() -> void:
 	var out: String = args.get("out", "user://playtests")
 	var seed0 := int(args.get("seed", "1"))
 	var skill := float(args.get("skill", "1.0"))
+	var late := Autopilot.frames_late(float(args.get("reaction", "0")))
+	var pace := float(args.get("pace", "1.0"))
 	var max_seconds := float(args.get("max_seconds", "600"))
 	DirAccess.make_dir_recursive_absolute(out)
 	var runs: Array[Dictionary] = []
 	var t0 := Time.get_ticks_msec()
 	for r in n:
 		var pilot := Autopilot.new(seed0 + r * 101, skill)
+		pilot.late = late
 		world.reset(seed0 + r)
 		world.telemetry.player_label = "autopilot skill %.2f" % skill
 		var frames := 0
 		var peak_wisps := 0
 		while world.alive and world.time < max_seconds:
-			world.step(1.0 / 60.0, pilot.decide(world))
+			world.step(pace / 60.0, pilot.react(world))
 			peak_wisps = maxi(peak_wisps, world.w_pos.size())
 			frames += 1
 		var s := world.telemetry.summary(world.score, world.director.wave)
 		s["seed"] = seed0 + r
 		s["peak_wisps"] = peak_wisps
 		s["survived_cap"] = world.alive
+		s["played_seconds"] = snappedf(frames / 60.0, 0.1)
 		world.telemetry.save(world.score, world.director.wave, out)
 		runs.append(s)
 		print("run %d  seed %d  wave %d  score %d  %.0fs  hits %d  deadliest %s" % [r + 1, s["seed"], s["wave_reached"], s["score"], s["seconds"], s["hits_taken"], s["deadliest"]])

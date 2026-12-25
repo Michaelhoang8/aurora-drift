@@ -22,6 +22,8 @@ func _init() -> void:
 		"test_telemetry_hotspot_and_save",
 		"test_same_seed_same_run",
 		"test_autopilot_smoke_playtest",
+		"test_slow_hands_act_late",
+		"test_slow_hands_do_worse_and_calm_mode_helps",
 	]
 	for t in tests:
 		_count += 1
@@ -251,3 +253,38 @@ func test_autopilot_smoke_playtest() -> void:
 	var r := _run(5, 90.0)
 	check(r[0] > 500, "bot should score something in 90 s (got %d)" % r[0])
 	check(r[1] >= 2, "bot should reach wave 2 (got %d)" % r[1])
+
+
+func test_slow_hands_act_late() -> void:
+	check(Autopilot.frames_late(250.0) == 15, "250 ms is 15 frames at 60 a second")
+	var w := new_world()
+	var quick := Autopilot.new(3)
+	var slow := Autopilot.new(3)
+	slow.late = 4
+	for i in 4:
+		check(slow.react(w) == {"move": Vector2.ZERO}, "nothing happens before the hands catch up")
+	check(slow.react(w)["move"] == quick.react(w)["move"], "then the first decision arrives")
+	w.queue_free()
+
+
+func _seconds(late: int, pace: float) -> float:
+	var total := 0.0
+	for s in 6:
+		var w := new_world(s)
+		var pilot := Autopilot.new(s * 101)
+		pilot.late = late
+		var frames := 0
+		while w.alive and frames < 60 * 240:
+			w.step(pace / 60.0, pilot.react(w))
+			frames += 1
+		total += frames / 60.0
+		w.queue_free()
+	return total / 6.0
+
+
+func test_slow_hands_do_worse_and_calm_mode_helps() -> void:
+	var quick := _seconds(0, 1.0)
+	var slow := _seconds(15, 1.0)
+	var calm := _seconds(15, 0.5)
+	check(slow < quick * 0.6, "slow hands should die much sooner (%.0f s against %.0f s)" % [slow, quick])
+	check(calm > slow * 1.5, "calm mode should buy slow hands real time (%.0f s against %.0f s)" % [calm, slow])

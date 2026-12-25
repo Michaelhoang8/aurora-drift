@@ -1,0 +1,151 @@
+{
+ "reactions": [
+  {
+   "ms": 0,
+   "seconds": 78.2,
+   "low": 50.8,
+   "high": 119.7,
+   "wave": 3,
+   "past_first": 100,
+   "games": 100
+  },
+  {
+   "ms": 50,
+   "seconds": 52.0,
+   "low": 32.3,
+   "high": 82.4,
+   "wave": 2,
+   "past_first": 97,
+   "games": 100
+  },
+  {
+   "ms": 100,
+   "seconds": 36.5,
+   "low": 23.7,
+   "high": 59.3,
+   "wave": 2,
+   "past_first": 89,
+   "games": 100
+  },
+  {
+   "ms": 150,
+   "seconds": 29.1,
+   "low": 15,
+   "high": 46.7,
+   "wave": 2,
+   "past_first": 68,
+   "games": 100
+  },
+  {
+   "ms": 200,
+   "seconds": 21.4,
+   "low": 12.8,
+   "high": 36.1,
+   "wave": 1,
+   "past_first": 46,
+   "games": 100
+  },
+  {
+   "ms": 250,
+   "seconds": 16.5,
+   "low": 12.3,
+   "high": 31.2,
+   "wave": 1,
+   "past_first": 24,
+   "games": 100
+  },
+  {
+   "ms": 300,
+   "seconds": 15.4,
+   "low": 11.3,
+   "high": 23.3,
+   "wave": 1,
+   "past_first": 9,
+   "games": 100
+  },
+  {
+   "ms": 350,
+   "seconds": 14.4,
+   "low": 11.3,
+   "high": 22.6,
+   "wave": 1,
+   "past_first": 10,
+   "games": 100
+  },
+  {
+   "ms": 400,
+   "seconds": 14.9,
+   "low": 11.5,
+   "high": 22.1,
+   "wave": 1,
+   "past_first": 6,
+   "games": 100
+  },
+  {
+   "ms": 450,
+   "seconds": 15.2,
+   "low": 11.2,
+   "high": 21.5,
+   "wave": 1,
+   "past_first": 7,
+   "games": 100
+  },
+  {
+   "ms": 500,
+   "seconds": 14.1,
+   "low": 11.6,
+   "high": 17.7,
+   "wave": 1,
+   "past_first": 2,
+   "games": 100
+  }
+ ],
+ "slow": 250,
+ "paces": [
+  {
+   "pace": 1.0,
+   "seconds": 16.5,
+   "low": 12.3,
+   "high": 31.2,
+   "wave": 1,
+   "past_first": 24,
+   "games": 100
+  },
+  {
+   "pace": 0.8,
+   "seconds": 20.9,
+   "low": 15.8,
+   "high": 43.8,
+   "wave": 1,
+   "past_first": 35,
+   "games": 100
+  },
+  {
+   "pace": 0.7,
+   "seconds": 39.3,
+   "low": 20.1,
+   "high": 59,
+   "wave": 2,
+   "past_first": 61,
+   "games": 100
+  },
+  {
+   "pace": 0.6,
+   "seconds": 39.6,
+   "low": 22.1,
+   "high": 73.2,
+   "wave": 2,
+   "past_first": 51,
+   "games": 100
+  },
+  {
+   "pace": 0.5,
+   "seconds": 69.6,
+   "low": 31.8,
+   "high": 117.9,
+   "wave": 2,
+   "past_first": 83,
+   "games": 100
+  }
+ ]
+}

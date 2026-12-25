@@ -35,6 +35,11 @@ jobs:
         run: godot --headless --path . -- --playtest=12 --out=build/playtests
       - name: balance gate
         run: python3 tools/check_playtest.py build/playtests/report.json
+      - name: Quicker than a fly? (tests, and played in a browser)
+        run: |
+          node --test reflexes/reflexes.test.mjs
+          pip install playwright && playwright install --with-deps chromium
+          python3 reflexes/browser_check.py docs/reflexes.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -74,6 +79,7 @@ jobs:
           mkdir -p build/web build/windows
           godot --headless --path . --export-release "Web" build/web/index.html
           godot --headless --path . --export-release "Windows" build/windows/AuroraDrift.exe
+          cp docs/reflexes.html build/web/
           test -s build/web/index.wasm && test -s build/windows/AuroraDrift.exe
       - uses: actions/upload-artifact@v4
         with:
