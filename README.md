@@ -94,7 +94,7 @@ godot --path .                                                 # play
 godot --headless --path . --script res://tests/run_tests.gd    # tests
 godot --headless --path . -- --playtest=12 --out=build/pt      # bot playtest + report
 python tools/check_playtest.py build/pt/report.json            # balance gate
-python tools/reflexes.py                                       # 1,400 games with slower and slower hands (~15 min)
+python tools/reflexes.py                                       # 1,500 games with slower and slower hands (~15 min)
 godot --path . -- --demo --seed=25                             # the scripted demo
 ```
 
